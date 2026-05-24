@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>食品营养评分与选择助手</title>
+    <link rel="stylesheet" href="styles.css?v=scan-slim-1" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">基于 Nutri-Score 的日常食品判断</p>
+          <h1>让每一份食材，都心里有数</h1>
+        </div>
+        <button class="icon-button" id="resetDemo" title="重置演示数据" aria-label="重置演示数据">↻</button>
+      </header>
+
+      <main>
+        <section class="view active" id="view-home" aria-labelledby="home-title">
+          <button class="hero-panel hero-panel-button" data-tab="nutriscore">
+            <div class="hero-copy">
+              <p class="eyebrow">Nutri-Score 速览</p>
+              <h2 id="home-title">欧洲食品营养等级参考</h2>
+              <p>Nutri-Score 是欧洲使用的包装正面营养标签，用 A-E 五级呈现食品整体营养质量，帮助消费者快速比较同类食品。</p>
+            </div>
+            <div class="score-stack" aria-label="Nutri-Score A 到 E 等级示意">
+              <span class="grade-chip grade-a"><b>A</b><small>优</small></span>
+              <span class="grade-chip grade-b"><b>B</b><small>良</small></span>
+              <span class="grade-chip grade-c"><b>C</b><small>中</small></span>
+              <span class="grade-chip grade-d"><b>D</b><small>少</small></span>
+              <span class="grade-chip grade-e"><b>E</b><small>慎</small></span>
+            </div>
+          </button>
+
+          <section class="scan-home-card" id="homeScan">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">识别入口</p>
+                <h3>对准包装，少读三分钟</h3>
+              </div>
+            </div>
+
+            <div class="segmented" role="tablist" aria-label="识别方式">
+              <button class="segment active" data-scan-mode="barcode">扫码</button>
+              <button class="segment" data-scan-mode="photo">拍照</button>
+              <button class="segment" data-scan-mode="manual">手动</button>
+            </div>
+
+            <div class="scan-panel active" id="scan-barcode">
+              <div class="scan-cover">
+                <div class="barcode-sketch" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div>
+                  <p class="section-kicker">扫码识别</p>
+                  <h3>扫一下，先看大方向</h3>
+                  <p>命中食品库后，直接给出等级、扣分点和更合适的替代选择。</p>
+                </div>
+              </div>
+              <div class="scan-buttons">
+                <button class="primary-action" data-demo-product="yogurt">风味酸奶</button>
+                <button class="secondary-action" data-demo-product="protein">高蛋白饮品</button>
+                <button class="text-button miss-scan" data-miss-barcode>没扫到？拍营养表</button>
+              </div>
+              <p class="hint compact-status" id="barcodeStatus">可查食品库，也可拍照补全。</p>
+            </div>
+
+            <div class="scan-panel" id="scan-photo">
+              <div class="photo-guide">
+                <div class="pack-visual">
+                  <span></span><span></span><span></span>
+                </div>
+                <div>
+                  <h3>拍摄营养成分表和配料表</h3>
+                  <p>Demo 会模拟 OCR 识别，并让你确认关键字段后生成中置信度评分。</p>
+                </div>
+              </div>
+              <button class="primary-action" id="runOcr">模拟 OCR 识别</button>
+              <form class="nutrition-form compact hidden" id="ocrForm"></form>
+            </div>
+
+            <div class="scan-panel" id="scan-manual">
+              <form class="nutrition-form" id="manualForm"></form>
+            </div>
+          </section>
+
+          <section class="profile-strip">
+            <div>
+              <p class="section-kicker">我的重点</p>
+              <strong id="homeGoals">减脂 + 控糖</strong>
+            </div>
+            <button class="text-button" data-tab="profile">调整</button>
+          </section>
+
+          <section>
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">最近看过</p>
+                <h3>常买的东西，更值得复盘</h3>
+              </div>
+              <button class="text-button" data-tab="history">全部</button>
+            </div>
+            <div class="food-list" id="recentFoods"></div>
+          </section>
+
+          <section>
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">读标签</p>
+                <h3>少一点被包装牵着走</h3>
+              </div>
+            </div>
+            <div class="knowledge-grid" id="homeKnowledge"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-result" aria-labelledby="result-title">
+          <div id="resultContent"></div>
+        </section>
+
+        <section class="view" id="view-nutriscore" aria-labelledby="nutriscore-title">
+          <button class="back-button" data-tab="home">返回首页</button>
+          <section class="detail-hero">
+            <p class="section-kicker">Nutri-Score 系统</p>
+            <h2 id="nutriscore-title">货架前的一套营养速记法。</h2>
+            <p>Nutri-Score 把包装背后的营养数据转成 A-E 字母和颜色。它不替你定义“好食物”，而是帮你在同类食品里更快看出差别。</p>
+          </section>
+
+          <div class="grade-explainer">
+            <button class="grade-info grade-a" data-grade-detail="A"><strong>A</strong><span>优先选择</span></button>
+            <button class="grade-info grade-b" data-grade-detail="B"><strong>B</strong><span>较好选择</span></button>
+            <button class="grade-info grade-c" data-grade-detail="C"><strong>C</strong><span>中等选择</span></button>
+            <button class="grade-info grade-d" data-grade-detail="D"><strong>D</strong><span>减少频率</span></button>
+            <button class="grade-info grade-e" data-grade-detail="E"><strong>E</strong><span>谨慎选择</span></button>
+          </div>
+
+          <section class="detail-grid">
+            <button class="detail-card clickable-card module-card" data-nutri-module-detail="nutrition">
+              <p class="section-kicker">人体所需营养</p>
+              <h3>身体要营养，也怕过量</h3>
+              <p>能量、蛋白质、脂肪、碳水化合物、维生素、矿物质、水和膳食纤维都重要。真正的选择不是一味追求“低”，而是在够用的基础上，少一点糖、钠和饱和脂肪的负担。</p>
+              <span class="read-more">继续看</span>
+            </button>
+            <button class="detail-card clickable-card module-card" data-nutri-module-detail="calculation">
+              <p class="section-kicker">等级计算方法</p>
+              <h3>把食物放到同一把尺上</h3>
+              <p>计算会先统一到每 100g 或 100ml，再综合能量、糖、饱和脂肪、盐/钠等限制项，以及蛋白质、膳食纤维、果蔬豆类坚果比例等鼓励项；饮料、油脂等品类另有规则。</p>
+              <span class="read-more">继续看</span>
+            </button>
+            <button class="detail-card clickable-card module-card" data-nutri-module-detail="system">
+              <p class="section-kicker">知识体系</p>
+              <h3>别跨品类硬比</h3>
+              <p>同一货架上的酸奶、麦片、饮料、零食，最适合用 A-E 快速比较。它不能替代完整膳食建议，也不评价微生物、农残、重金属等食品安全检测指标。</p>
+              <span class="read-more">继续看</span>
+            </button>
+            <button class="detail-card clickable-card module-card" data-nutri-module-detail="impact">
+              <p class="section-kicker">影响范围</p>
+              <h3>让选择发生在付款前</h3>
+              <p>Nutri-Score 在多个欧洲国家推进使用。它把营养沟通前移到包装正面，减少消费者读标签的成本，也让品牌更难把糖、盐、脂肪藏在漂亮话里。</p>
+              <span class="read-more">继续看</span>
+            </button>
+          </section>
+
+          <button class="score-detail clickable-card module-card" data-nutri-module-detail="usage">
+            <p class="section-kicker">使用方式</p>
+            <h3>先看红绿灯，再看自己的路</h3>
+            <p>等级给出第一眼判断，个人目标决定下一步。控糖、减脂、儿童饮食、控盐的人，看的是同一张标签，但问题重点并不相同。</p>
+            <span class="read-more">继续看</span>
+          </button>
+          <article class="source-card">
+            <p class="section-kicker">来源</p>
+            <div class="source-list">
+              <a href="https://www.santepubliquefrance.fr/nutri-score" target="_blank" rel="noreferrer">来源：Santé publique France，Nutri-Score 官方介绍</a>
+              <a href="https://www.santepubliquefrance.fr/en/node/34490" target="_blank" rel="noreferrer">来源：Santé publique France，2023 年算法更新说明</a>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="view-grade-detail" aria-labelledby="grade-detail-title">
+          <button class="back-button" data-tab="nutriscore">返回 Nutri-Score</button>
+          <div id="gradeDetailContent"></div>
+        </section>
+
+        <section class="view" id="view-nutri-module-detail" aria-labelledby="nutri-module-title">
+          <button class="back-button" data-tab="nutriscore">返回 Nutri-Score</button>
+          <div id="nutriModuleDetailContent"></div>
+        </section>
+
+        <section class="view" id="view-assistant" aria-labelledby="assistant-title">
+          <div class="assistant-layout">
+            <section class="assistant-card">
+              <div class="assistant-orb">AI</div>
+              <p class="section-kicker">营养对话</p>
+              <h2 id="assistant-title">把包装上的疑问，问清楚</h2>
+              <p>围绕评分、配料、替代选择和食用频率交流；涉及疾病诊断、治疗或用药，会提醒你回到专业咨询。</p>
+            </section>
+            <section class="chat-panel">
+              <div class="example-answer">
+                <p class="section-kicker">历史回答示例</p>
+                <h3>0糖饮料是不是可以随便喝？</h3>
+                <p>0糖不是随便喝的通行证。它可以帮你从含糖饮料里退一步，但仍要看能量、钠、甜味剂和饮用频率。</p>
+              </div>
+              <div class="prompt-panel">
+                <p class="section-kicker">可以这样问</p>
+                <div class="quick-prompts" id="quickPrompts"></div>
+              </div>
+              <div class="chat-window" id="chatWindow"></div>
+              <form class="chat-form" id="chatForm">
+                <input id="chatInput" autocomplete="off" placeholder="输入一个食品、配料或困惑..." />
+                <button class="primary-action" type="submit">发送</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-knowledge" aria-labelledby="knowledge-title">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">知识</p>
+              <h2 id="knowledge-title">包装会说话，也会绕弯</h2>
+            </div>
+          </div>
+          <div class="knowledge-grid full" id="knowledgeList"></div>
+          <section class="superfood-section">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">超级食物平替</p>
+                <h2>贵的光环，拆开看</h2>
+              </div>
+            </div>
+            <div class="superfood-list" id="superfoodList"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-knowledge-detail" aria-labelledby="knowledge-detail-title">
+          <button class="back-button" data-tab="knowledge">返回知识</button>
+          <div id="knowledgeDetailContent"></div>
+        </section>
+
+        <section class="view" id="view-history" aria-labelledby="history-title">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">历史与收藏</p>
+              <h2 id="history-title">复盘你常买的食品</h2>
+            </div>
+          </div>
+          <div class="food-list" id="historyList"></div>
+        </section>
+
+        <section class="view" id="view-profile" aria-labelledby="profile-title">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">我的饮食目标</p>
+              <h2 id="profile-title">让同一款食品得到更贴近你的解释</h2>
+            </div>
+          </div>
+          <form class="profile-form" id="profileForm">
+            <fieldset>
+              <legend>基础信息</legend>
+              <div class="field-grid">
+                <label>年龄段
+                  <select name="ageRange" id="ageRange">
+                    <option>18 岁以下</option>
+                    <option>18-25 岁</option>
+                    <option>26-35 岁</option>
+                    <option>36-45 岁</option>
+                    <option>46-60 岁</option>
+                    <option>60 岁以上</option>
+                  </select>
+                </label>
+                <label>性别
+                  <select name="gender" id="gender">
+                    <option>暂不填写</option>
+                    <option>女性</option>
+                    <option>男性</option>
+                    <option>其他</option>
+                  </select>
+                </label>
+                <label>身高 cm
+                  <input name="height" id="height" type="number" min="80" max="230" placeholder="可选" />
+                </label>
+                <label>体重 kg
+                  <input name="weight" id="weight" type="number" min="20" max="250" placeholder="可选" />
+                </label>
+                <label>日常活动量
+                  <select name="activity" id="activity">
+                    <option>久坐较多</option>
+                    <option>轻度活动</option>
+                    <option>规律运动</option>
+                    <option>高强度训练</option>
+                  </select>
+                </label>
+                <label>常购场景
+                  <select name="shoppingScene" id="shoppingScene">
+                    <option>超市便利店</option>
+                    <option>电商囤货</option>
+                    <option>家庭儿童食品</option>
+                    <option>健身加餐</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>主要目标</legend>
+              <div class="pill-grid" id="goalOptions"></div>
+            </fieldset>
+            <fieldset>
+              <legend>健康关注</legend>
+              <div class="pill-grid" id="focusOptions"></div>
+            </fieldset>
+            <fieldset>
+              <legend>饮食偏好与禁忌</legend>
+              <div class="pill-grid" id="preferenceOptions"></div>
+            </fieldset>
+            <button class="primary-action" type="submit">保存目标</button>
+          </form>
+          <p class="disclaimer">本产品仅用于食品营养信息解读和日常饮食选择参考，不提供医疗诊断、治疗方案或用药建议。</p>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="主导航">
+        <button class="nav-item active" data-tab="home"><span>⌂</span>首页</button>
+        <button class="nav-item" data-tab="assistant"><span>✦</span>AI</button>
+        <button class="nav-item" data-tab="knowledge"><span>◇</span>知识</button>
+        <button class="nav-item" data-tab="profile"><span>◎</span>我的</button>
+      </nav>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js?v=scan-slim-1"></script>
+  </body>
+</html>
